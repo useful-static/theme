@@ -21,6 +21,9 @@
   var GLYPH = { auto: "A", light: "\u2600", dark: "\u263E" }; /* A, sun, moon */
   var GROUND = { light: "#f4f5f7", dark: "#0f1115" };
   var mounted = [];
+  /* An embedded instance (?embed=1) defers to its host page: the host sets
+     data-theme, so this script neither boots nor follows the system here. */
+  var EMBED = new URLSearchParams(location.search).get("embed") === "1";
 
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function mode() { var s = stored(); return MODES.indexOf(s) >= 0 ? s : "auto"; }
@@ -54,9 +57,9 @@
     btn.addEventListener("click", function () { set(next(mode())); });
     render(btn);
   }
-  if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (mode() === "auto") apply(); });
+  if (!EMBED && mq && mq.addEventListener) mq.addEventListener("change", function () { if (mode() === "auto") apply(); });
 
   window.Theme = { key: KEY, mode: mode, resolve: resolve, set: set, mount: mount,
     cycle: function () { set(next(mode())); } };
-  apply(); /* boot before paint */
+  if (!EMBED) apply(); /* boot before paint; an embedded instance's host sets the theme */
 })();
