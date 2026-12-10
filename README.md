@@ -1,0 +1,91 @@
+# useful-static theme
+
+The shared theme component for the [Useful Static](https://known.name) family of
+browser tools — [cad.place](https://cad.place), [json.place](https://json.place),
+[pcb.place](https://pcb.place), [ruler.free](https://ruler.free) and the
+[known.name](https://known.name) hub. One canonical source for the palette and the
+theme behaviour, so the sites cannot drift apart.
+
+Two files, vendored verbatim into each site:
+
+- **`theme.css`** — the design tokens (colour by role, dark / light / auto) plus the
+  shared focus ring, reduced-motion rule and theme-toggle shape.
+- **`theme.js`** — the theme component: resolves the theme before first paint and
+  wires the three-state toggle (auto → light → dark).
+
+## Colour, by role
+
+Call sites read the semantic alias, never a raw value or a colour literal. Match on
+**role**, never on a site's local token name.
+
+| Role | Alias | Dark | Light |
+|---|---|---|---|
+| page ground | `--ground` | `#0f1115` | `#f4f5f7` |
+| panel / card | `--panel` | `#191c23` | `#ffffff` |
+| top bar | `--bar` | `#0f1115` | `#f4f5f7` |
+| subtle fill | `--fill` | `#14171d` | `#eceef2` |
+| line | `--line` | `#2a2f3a` | `#e2e5ea` |
+| line, strong | `--line-strong` | `#3a4150` | `#cdd2da` |
+| ink | `--ink` | `#e7e9ee` | `#1a1d24` |
+| ink, dim | `--ink-dim` | `#9aa2b1` | `#5b616e` |
+| accent (brand red) | `--accent` | `#e5484d` | `#e5484d` |
+| accent, soft | `--accent-soft` | `color-mix(in srgb, var(--accent) 16%, transparent)` | `color-mix(in srgb, var(--accent) 10%, transparent)` |
+| link | `--link` | `#8ab4ff` | `#1f5fd1` |
+
+`#e5484d` is the brand red — the fill of the org logo and the stroke of every tool
+mark. It wins over any locally-prettier alternative, in both modes. Where an alpha
+is needed, use `color-mix(in srgb, var(--accent) N%, transparent)`, never a frozen
+`rgba(...)`.
+
+## Theme — three modes, one behaviour
+
+| | |
+|---|---|
+| Attribute | `data-theme` on `<html>`; absent or `auto` follows the system |
+| Boot | before first paint, so a dark-preferring browser never flashes light |
+| System | `auto` resolves `prefers-color-scheme` and follows it live |
+| Persistence | `localStorage`, per site (the key is per site) |
+| Cycle | `auto → light → dark → auto` |
+| Glyph | `A` auto · `☀` light · `☾` dark — fixed width, never a resizing word |
+| Tooltip | `Theme: auto (system: dark) — click for light` |
+
+The tooltip is load-bearing: the glyph cannot say what `auto` currently resolves to.
+
+## Consuming it
+
+The sites are static, offline-first and self-hostable, with no shared runtime build.
+Each site **vendors a verbatim copy** of `theme.css` and `theme.js` (same-origin, so
+nothing loads from another origin) and includes them in `<head>`:
+
+```html
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js" data-key="cadv.theme"></script>
+```
+
+`theme.js` is a blocking classic script, so it resolves the theme before paint.
+`data-key` is the site's own `localStorage` key (separate origins never collide).
+Once the DOM is ready, wire the toggle button:
+
+```js
+Theme.mount(document.getElementById("themebtn"));
+```
+
+`Theme` also exposes `mode()`, `resolve(mode)`, `set(mode)`, `cycle()` and `key`.
+
+## Keeping the copies in step
+
+This repo is the **canonical source**. A site's copy is a copy: it carries a comment
+saying so, and a verify check hashes it against these files so a hand-edit fails
+loudly. **When a shared value changes, it changes here and in every site in one
+engagement.** Verify by reading the value back out of the live DOM on each site —
+`getComputedStyle(document.documentElement).getPropertyValue("--accent")` resolves
+the alias and the mode, which reading CSS does not — and check both themes.
+
+## Type and shape (applied by each site)
+
+Body `15px/1.55` system stack; mono `ui-monospace, SFMono-Regular, Menlo, monospace`
+for values and code, never the wordmark; card radius `12px`, control radius `6px`;
+border `1px solid var(--line)` going `var(--accent)` on hover/focus. The top bar is
+sticky, full-bleed `--bar` with a `1px solid var(--line)` bottom rule: logo + name +
+document controls on the left, the theme toggle and other global controls on the
+right.
