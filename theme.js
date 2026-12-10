@@ -42,6 +42,9 @@
     var m = mode();
     if (m === "auto") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", m);
+    /* the resolved mode, so a site's mode-specific CSS keys off one attribute
+       (auto included) instead of duplicating rules across a media query */
+    root.setAttribute("data-theme-resolved", resolve(m));
     var meta = document.querySelector('meta[name="theme-color"]:not([media])');
     if (meta) meta.setAttribute("content", GROUND[resolve(m)]);
     for (var i = 0; i < mounted.length; i++) render(mounted[i]);
