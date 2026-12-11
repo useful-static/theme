@@ -115,6 +115,18 @@ A help page's bar, the same on every site:
 A site does not restyle the bar or the group, and keeps its own button styles off
 `.siteswitch-trigger` and `.us-global`.
 
+## Keys
+
+`theme.js` owns `?`: on every page it presses the bar's `?` (a help box opens or
+closes, a help link goes to its page). A site never binds `?` itself. It is not
+taken while typing in a field, with Ctrl / Alt / Cmd held, or when the page has
+already used the key.
+
+The family's other shared keys are bound by each site, the same way everywhere:
+`Esc` closes what is open, `F` fits the view, `+` `−` zoom, `M` measures,
+`Ctrl+O` opens a file, `Ctrl+Z` undoes. A key the family uses never means
+something else on another site.
+
 ## The site switcher
 
 The top-left org/tool mark + site name is ONE control that opens a dropdown of the
