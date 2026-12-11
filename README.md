@@ -101,7 +101,16 @@ global group:
 | `?` | the site's help, or its About page; always the glyph `?` |
 | Full screen | made by `theme.js` (the whole page) unless the site marks its own (`data-us="fullscreen"`); hidden where the browser has no Fullscreen API |
 | Size | the bar 48 px tall at least; the group's controls 28 px with a mouse, 40 px on touch |
-| Phone | at ≤ 480 px the switcher shows its mark alone |
+| Phone | at ≤ 480 px the switcher shows its mark alone, and a `.us-trail` is hidden |
+| Other pages | a page below the app (help, a list check) says where it is in a `<span class="us-trail">`, then links to the app as **Open the app** (the same words on every site; they fit a 320 px phone) |
+| No script | a page with no script of its own (every help page) names its site on the switcher, which mounts itself: `<span id="siteswitch" data-us-site="cad.place" data-us-home="/">` |
+
+A help page's bar, the same on every site:
+
+```html
+<header class="us-bar"><div id="tb" class="us-tb"><span id="siteswitch" data-us-site="json.place" data-us-home="/"></span><span class="us-trail">Help ·</span><a href="/">Open the app</a></div>
+<div id="hdend" data-us-globals><a data-us="help" href="/help/">?</a></div></header>
+```
 
 A site does not restyle the bar or the group, and keeps its own button styles off
 `.siteswitch-trigger` and `.us-global`.
