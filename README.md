@@ -8,10 +8,11 @@ theme behaviour, so the sites cannot drift apart.
 
 Four files, vendored verbatim into each site:
 
-- **`theme.css`** — the design tokens (colour by role, dark / light / auto) plus the
-  shared focus ring, reduced-motion rule and theme-toggle shape.
-- **`theme.js`** — the theme component: resolves the theme before first paint and
-  wires the three-state toggle (auto → light → dark).
+- **`theme.css`** — the design tokens (colour by role, dark / light / auto), the
+  shared focus ring, reduced-motion rule and theme-toggle shape, and the top bar.
+- **`theme.js`** — the theme component: resolves the theme before first paint,
+  wires the three-state toggle (auto → light → dark), and builds the bar's global
+  group.
 - **`switcher.css`** — the site-switcher trigger + dropdown, reading the tokens.
 - **`switcher.js`** — the site switcher: the org/tool mark + site name as one control
   opening a dropdown of the live family.
@@ -73,7 +74,37 @@ Once the DOM is ready, wire the toggle button:
 Theme.mount(document.getElementById("themebtn"));
 ```
 
-`Theme` also exposes `mode()`, `resolve(mode)`, `set(mode)`, `cycle()` and `key`.
+`Theme` also exposes `mode()`, `resolve(mode)`, `set(mode)`, `cycle()`, `key` and
+`globals(box)`. Every theme change fires `themechange` on `document` (`detail.mode`,
+`detail.resolved`), for a page that paints in the theme's colours itself.
+
+## The top bar
+
+Every page of every site has the same bar, so a change here reaches all of them.
+The site writes the markup; `theme.css` styles it and `theme.js` completes the
+global group:
+
+```html
+<header class="us-bar">
+  <div id="tb" class="us-tb"><span id="siteswitch"></span> …the tool's own controls…</div>
+  <div id="hdend" data-us-globals>
+    <button data-us="help">?</button>   <!-- or <a data-us="help" href="about.html">?</a> -->
+  </div>
+</header>
+```
+
+| | |
+|---|---|
+| Left | the site switcher first, then the tool's controls (they fold or scroll on a narrow screen; the bar stays one row) |
+| Right | the global group: **theme · ? · full screen**, in that order, never folded |
+| Theme | made by `theme.js` unless the group holds one (`data-us="theme"`) |
+| `?` | the site's help, or its About page; always the glyph `?` |
+| Full screen | made by `theme.js` (the whole page) unless the site marks its own (`data-us="fullscreen"`); hidden where the browser has no Fullscreen API |
+| Size | the bar 48 px tall at least; the group's controls 28 px with a mouse, 40 px on touch |
+| Phone | at ≤ 480 px the switcher shows its mark alone |
+
+A site does not restyle the bar or the group, and keeps its own button styles off
+`.siteswitch-trigger` and `.us-global`.
 
 ## The site switcher
 
