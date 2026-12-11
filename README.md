@@ -6,12 +6,15 @@ browser tools — [cad.place](https://cad.place), [json.place](https://json.plac
 [known.name](https://known.name) hub. One canonical source for the palette and the
 theme behaviour, so the sites cannot drift apart.
 
-Two files, vendored verbatim into each site:
+Four files, vendored verbatim into each site:
 
 - **`theme.css`** — the design tokens (colour by role, dark / light / auto) plus the
   shared focus ring, reduced-motion rule and theme-toggle shape.
 - **`theme.js`** — the theme component: resolves the theme before first paint and
   wires the three-state toggle (auto → light → dark).
+- **`switcher.css`** — the site-switcher trigger + dropdown, reading the tokens.
+- **`switcher.js`** — the site switcher: the org/tool mark + site name as one control
+  opening a dropdown of the live family.
 
 ## Colour, by role
 
@@ -71,6 +74,46 @@ Theme.mount(document.getElementById("themebtn"));
 ```
 
 `Theme` also exposes `mode()`, `resolve(mode)`, `set(mode)`, `cycle()` and `key`.
+
+## The site switcher
+
+The top-left org/tool mark + site name is ONE control that opens a dropdown of the
+live family — the navigation guaranteed on every page of every site. Inline SVG
+marks + same-origin links only; nothing loads from another origin.
+
+| | |
+|---|---|
+| Mount | `Switcher.mount(el, 'cad.place')` — the current site's domain |
+| Trigger | the tool's mark + the site name + a caret; the name carries `title` so a site may fold just the name (the mark stays visible at every width) |
+| Open | hover (mouse, short grace), tap/click (touch), focus + Enter/Space/ArrowDown |
+| Close | Esc, click/tap outside, choosing a row |
+| Rows | the live family, each its mark + name + domain; the current site's row is marked and links home (`./`) |
+| Keyboard | ArrowUp/Down move, Home/End jump, Esc closes back to the trigger |
+
+The canonical marks (24-viewBox stroke icons, `stroke:var(--accent)`; the org mark is
+the red square + three bars):
+
+| Site | Mark |
+|---|---|
+| cad.place | isometric cube (hexagon + the three inner edges) |
+| json.place | curly braces `{ }` |
+| pcb.place | a chip — square with pin stubs |
+| ruler.free | a ruler — rectangle with tick marks |
+| known.name | the org mark (red rounded square + three white bars) |
+
+The live family is `cad.place, json.place, pcb.place, ruler.free, known.name`;
+`ocr.place` joins when it launches. Include `switcher.css` + `switcher.js` and mount
+on a top-left container:
+
+```html
+<link rel="stylesheet" href="switcher.css">
+<script src="switcher.js"></script>
+<span id="siteswitch"></span>
+```
+
+```js
+Switcher.mount(document.getElementById("siteswitch"), "cad.place");
+```
 
 ## Keeping the copies in step
 
