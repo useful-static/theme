@@ -139,7 +139,7 @@ marks + same-origin links only; nothing loads from another origin.
 | Trigger | the tool's mark + the site name + a caret; the name carries `title` so a site may fold just the name (the mark stays visible at every width) |
 | Open | hover (mouse, short grace), tap/click (touch), focus + Enter/Space/ArrowDown |
 | Close | Esc, click/tap outside, choosing a row |
-| Rows | the live family, each its mark + name + domain; the current site's row is marked and links home (`./`) |
+| Rows | the released family (`family.json`, below), each its mark + name + domain; the current site's row is marked and links home (`./`) |
 | Keyboard | ArrowUp/Down move, Home/End jump, Esc closes back to the trigger |
 
 The canonical marks (24-viewBox stroke icons, `stroke:var(--accent)`; the org mark is
@@ -154,7 +154,31 @@ the red square + three bars):
 | ruler.free | a ruler — rectangle with tick marks |
 | known.name | the org mark (red rounded square + three white bars) |
 
-The live family is `cad.place, json.place, ocr.place, pcb.place, ruler.free, known.name`.
+### The family list: one file on known.name
+
+The list the switcher shows lives in one place, `https://known.name/family.json`
+(the `known.name` repo, `public/family.json`), so **listing or unlisting a site
+is one edit and one deploy of known.name**: no site is redeployed. Each page uses
+the list cached in its browser (up to a day old, refreshed in the background
+when older), else the built-in list in `switcher.js`, which covers a first
+visit, offline use and a page whose policy refuses the request.
+
+| | |
+|---|---|
+| Request | one `GET https://known.name/family.json` per browser per day; no cookies, no referrer |
+| Served with | `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin` (known.name `public/_headers`) |
+| A site's CSP | `connect-src` must allow `https://known.name`; where it does not, the built-in list is used |
+| What it may contain | domains, names, and marks as SVG path data in a 24 or 64 viewBox, with fills only `#e5484d` or `#fff`. `check()` refuses anything else, and the switcher draws with DOM calls, never `innerHTML` (`tests/family.test.mjs`) |
+| An unreleased site | not in `family.json` and not in the built-in list, so no page anywhere names it |
+| After unlisting a released site | remove it from the built-in list at the next theme release, or offline pages still show it |
+
+```sh
+node tools/family-json.mjs > ../known.name/public/family.json      # the built-in list, as the published file
+node tools/family-json.mjs --check ../known.name/public/family.json
+node --test tests/*.test.mjs
+```
+
+The released family is `cad.place, json.place, ocr.place, pcb.place, ruler.free, known.name`.
 Include `switcher.css` + `switcher.js` and mount
 on a top-left container:
 
