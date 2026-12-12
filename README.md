@@ -2,7 +2,7 @@
 
 The shared theme component for the [Useful Static](https://known.name) family of
 browser tools — [cad.place](https://cad.place), [json.place](https://json.place),
-[pcb.place](https://pcb.place), [ruler.free](https://ruler.free) and the
+[ocr.place](https://ocr.place), [pcb.place](https://pcb.place), [ruler.free](https://ruler.free) and the
 [known.name](https://known.name) hub. One canonical source for the palette and the
 theme behaviour, so the sites cannot drift apart.
 
@@ -149,12 +149,13 @@ the red square + three bars):
 |---|---|
 | cad.place | isometric cube (hexagon + the three inner edges) |
 | json.place | curly braces `{ }` |
+| ocr.place | a scan frame — four corner brackets around three lines of text |
 | pcb.place | a chip — square with pin stubs |
 | ruler.free | a ruler — rectangle with tick marks |
 | known.name | the org mark (red rounded square + three white bars) |
 
-The live family is `cad.place, json.place, pcb.place, ruler.free, known.name`;
-`ocr.place` joins when it launches. Include `switcher.css` + `switcher.js` and mount
+The live family is `cad.place, json.place, ocr.place, pcb.place, ruler.free, known.name`.
+Include `switcher.css` + `switcher.js` and mount
 on a top-left container:
 
 ```html
