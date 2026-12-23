@@ -130,15 +130,16 @@ something else on another site.
 ## The site switcher
 
 The top-left org/tool mark + site name is ONE control that opens a dropdown of the
-live family — the navigation guaranteed on every page of every site. Inline SVG
-marks + same-origin links only; nothing loads from another origin.
+live family — the navigation guaranteed on every page of every site. Its marks are
+inline SVG and its links go to the listed sites. One thing comes from another
+origin: the family list, a data file on known.name (below).
 
 | | |
 |---|---|
 | Mount | `Switcher.mount(el, 'cad.place')` — the current site's domain |
 | Trigger | the tool's mark + the site name + a caret; the name carries `title` so a site may fold just the name (the mark stays visible at every width) |
-| Open | hover (mouse, short grace), tap/click (touch), focus + Enter/Space/ArrowDown |
-| Close | Esc, click/tap outside, choosing a row |
+| Open | hover (mouse, short grace), tap/click (touch), focus + Enter/Space/ArrowDown. A click on a menu hover opened keeps it open; the next click closes it |
+| Close | Esc wherever the focus is, click/tap outside, tabbing out, choosing a row |
 | Rows | the released family (`family.json`, below), each its mark + name + domain; the current site's row is marked and links home (`./`) |
 | Keyboard | ArrowUp/Down move, Home/End jump, Esc closes back to the trigger |
 

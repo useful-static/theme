@@ -54,6 +54,11 @@ test('refused: a mark that is not plain path data', () => {
     { viewBox: '0 0 24 24', paths: [{ d: 'M0 0', fill: 'url(#x)' }] },
     { viewBox: '0 0 24 24', paths: [{ d: 'M0 0', fill: 'red' }] },
     { viewBox: '0 0 24 24', paths: [{ d: 'M'.repeat(2001) }] },
+    // names every object has, and a list that reads as a listed string
+    { viewBox: 'constructor', paths: [{ d: 'M0 0' }] },
+    { viewBox: ['0 0 24 24'], paths: [{ d: 'M0 0' }] },
+    { viewBox: '0 0 24 24', paths: [{ d: 'M0 0', fill: 'constructor' }] },
+    { viewBox: '0 0 24 24', paths: [{ d: 'M0 0', fill: ['#fff'] }] },
   ];
   for (const mark of bad) assert.equal(check(one({ ...ok, mark })), null, JSON.stringify(mark).slice(0, 60));
 });
